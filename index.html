@@ -123,4 +123,4 @@ setInterval(ping,36e5);
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.v').forEach(v=>v.hidden=v.id!='v-'+b.dataset.v);document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x==b))});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 persist();render();
-</script></body></html>
+</script><script src="coach.js"></script></body></html>
