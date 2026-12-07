@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Meta 71</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<meta name="theme-color" content="#17402f">
+<style>
+:root{--bg:#f2f5f3;--ink:#17261f;--mut:#5f6f66;--card:#fff;--g:#17402f;--a:#e8b04a;--line:#d9e1dc}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1a15;--ink:#e8efe9;--mut:#93a39a;--card:#16251e;--g:#6fcf9f;--a:#e8b04a;--line:#27382f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom))}
+main{max-width:480px;margin:0 auto}
+.hero{padding:28px 0 8px}.hero small{color:var(--mut)}
+.big{font-size:72px;font-weight:700;letter-spacing:-3px;line-height:1}.big span{font-size:24px;letter-spacing:0;margin-left:6px;color:var(--mut)}
+.bar{height:10px;background:var(--line);border-radius:6px;margin:14px 0 6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--g);width:0;transition:width .4s}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+h2{font-size:16px;margin:0 0 10px}
+.row{display:flex;gap:8px;align-items:center}
+input{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0;flex:1}
+button{font:inherit;border:0;border-radius:10px;padding:10px 14px;background:var(--g);color:var(--bg);font-weight:600}
+button.o{background:transparent;color:var(--ink);border:1px solid var(--line)}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.mut{color:var(--mut);font-size:14px}ul{list-style:none;padding:0;margin:10px 0 0}li{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}
+svg{width:100%;height:150px;display:block}
+</style></head><body><main>
+<div class="hero"><small id="sub"></small><div class="big"><b id="left">–</b><span>kg para a meta</span></div>
+<div class="bar"><i id="bar"></i></div><div class="mut" id="pct"></div></div>
+
+<section><h2>Peso de hoje</h2><div class="row"><input id="w" type="number" step="0.1" inputmode="decimal" placeholder="ex.: 95,4" aria-label="Peso em kg"><button id="sw">Salvar peso</button></div>
+<div class="mut" id="wmsg" style="margin-top:8px"></div><svg id="ch" viewBox="0 0 300 150" role="img" aria-label="Gráfico de peso"></svg></section>
+
+<section><h2>Água</h2><div class="row"><button class="o" id="wm" aria-label="Menos um copo">−</button><div style="flex:1;text-align:center"><b id="wn">0</b> copos de 250 ml</div><button id="wp" aria-label="Mais um copo">+</button></div></section>
+
+<section><h2>Calorias de hoje: <span id="kt">0</span><span id="kg"></span></h2>
+<div class="row"><input id="fn" placeholder="O que comeu"><input id="fk" type="number" inputmode="numeric" placeholder="kcal" style="max-width:80px"><button id="fa">Add</button></div><ul id="fl"></ul></section>
+
+<section><h2>Metas</h2><div class="row"><input id="s" type="number" step="0.1" aria-label="Peso inicial"><input id="g" type="number" step="0.1" aria-label="Peso meta"><input id="c" type="number" placeholder="kcal/dia" aria-label="Meta de calorias"></div>
+<div class="mut" style="margin:6px 0 10px">Peso inicial, peso meta e kcal por dia (defina com seu nutricionista).</div><button class="o" id="sg">Salvar metas</button></section>
+</main>
+<script>
+const $=i=>document.getElementById(i),K='meta71',today=()=>new Date().toLocaleDateString('sv');
+let d={start:96,goal:71,cal:null,w:{},water:{},food:{}};
+try{Object.assign(d,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(d))}catch(e){}render()};
+const f1=n=>n.toFixed(1).replace('.',','),t=today();
+function render(){
+ const ds=Object.keys(d.w).sort(),cur=ds.length?d.w[ds.at(-1)]:d.start,tot=d.start-d.goal,done=Math.max(0,d.start-cur);
+ $('left').textContent=f1(Math.max(0,cur-d.goal));$('sub').textContent='Hoje: '+f1(cur)+' kg · meta '+f1(d.goal)+' kg';
+ const p=tot>0?Math.min(100,done/tot*100):0;$('bar').style.width=p+'%';$('pct').textContent=f1(done)+' kg perdidos ('+Math.round(p)+'%)';
+ $('wmsg').textContent=ds.length>1?'Variação desde o último registro: '+f1(cur-d.w[ds.at(-2)])+' kg':'Pese-se sempre no mesmo horário, de preferência em jejum.';
+ $('wn').textContent=d.water[t]||0;
+ const fl=d.food[t]||[],kt=fl.reduce((a,x)=>a+x.k,0);$('kt').textContent=kt;$('kg').textContent=d.cal?' / '+d.cal:'';
+ $('fl').innerHTML=fl.map((x,i)=>`<li><span>${x.n.replace(/[<>&]/g,'')}</span><span>${x.k} kcal <a href="#" data-i="${i}" aria-label="Remover">✕</a></span></li>`).join('');
+ $('s').value=d.start;$('g').value=d.goal;$('c').value=d.cal||'';
+ const pts=ds.slice(-30).map(k=>d.w[k]);if(pts.length){const mx=Math.max(d.start,...pts),mn=Math.min(d.goal,...pts),X=i=>10+i*(280/Math.max(1,pts.length-1)),Y=v=>10+(mx-v)/(mx-mn||1)*130;
+ $('ch').innerHTML=`<line x1="10" x2="290" y1="${Y(d.goal)}" y2="${Y(d.goal)}" stroke="var(--a)" stroke-dasharray="4"/><polyline fill="none" stroke="var(--g)" stroke-width="3" stroke-linejoin="round" points="${pts.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`}else $('ch').innerHTML='';
+}
+$('sw').onclick=()=>{const v=parseFloat($('w').value.replace(',','.'));if(v>30&&v<300){d.w[t]=v;$('w').value='';save()}};
+$('wp').onclick=()=>{d.water[t]=(d.water[t]||0)+1;save()};$('wm').onclick=()=>{d.water[t]=Math.max(0,(d.water[t]||0)-1);save()};
+$('fa').onclick=()=>{const k=parseInt($('fk').value);if(k>0){(d.food[t]=d.food[t]||[]).push({n:$('fn').value||'Refeição',k});$('fn').value=$('fk').value='';save()}};
+$('fl').onclick=e=>{const i=e.target.dataset.i;if(i!==undefined){e.preventDefault();d.food[t].splice(i,1);save()}};
+$('sg').onclick=()=>{d.start=parseFloat($('s').value)||d.start;d.goal=parseFloat($('g').value)||d.goal;d.cal=parseInt($('c').value)||null;save()};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();
+</script></body></html>
